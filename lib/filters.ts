@@ -1,6 +1,6 @@
-import { listings, type Area, type Duration, type Listing } from "@/data/listings";
+import { listings, NEIGHBOURHOODS, type Area, type Duration, type Listing } from "@/data/listings";
 
-const VALID_AREAS: Area[] = ["mapo", "seongsu", "gangnam"];
+const VALID_AREAS = Object.keys(NEIGHBOURHOODS) as Area[];
 const VALID_DURATIONS: Duration[] = [1, 3, 6];
 
 export function parseArea(value: string | undefined): Area | "all" {

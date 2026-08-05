@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { Listing } from "@/data/listings";
+import type { Duration, Listing } from "@/data/listings";
 import { NEIGHBOURHOODS } from "@/data/listings";
 import { formatCurrency, type Currency } from "@/lib/currency";
-import { totalFirstPayment } from "@/lib/cost";
+import { DISCOUNT_BY_DURATION, depositAmount, discountedMonthlyRate, totalFirstPayment } from "@/lib/cost";
+import { formatStation } from "@/lib/station";
 
 export default function ListingCard({
   listing,
@@ -10,10 +11,12 @@ export default function ListingCard({
   currency,
 }: {
   listing: Listing;
-  duration: number;
+  duration: Duration;
   currency: Currency;
 }) {
   const neighbourhood = NEIGHBOURHOODS[listing.area];
+  const discount = DISCOUNT_BY_DURATION[duration];
+  const deposit = depositAmount(listing, duration);
 
   return (
     <Link
@@ -27,29 +30,46 @@ export default function ListingCard({
             {neighbourhood.labelEn} ({neighbourhood.labelKo}) · {listing.oneLiner}
           </p>
         </div>
-        <p className="shrink-0 text-right text-sm text-neutral-500">
-          {formatCurrency(listing.monthlyRateKrw, currency)}
-          <span className="block text-xs text-neutral-400">/month</span>
-        </p>
+        <div className="shrink-0 text-right text-sm text-neutral-500">
+          {discount > 0 ? (
+            <>
+              <span className="text-neutral-400 line-through">{formatCurrency(listing.monthlyRateKrw, currency)}</span>{" "}
+              <span className="font-semibold text-neutral-800">
+                {formatCurrency(discountedMonthlyRate(listing, duration), currency)}
+              </span>
+              <span className="block text-xs text-neutral-400">/month</span>
+              <span className="block text-xs font-medium text-emerald-700">
+                {duration}-month stay · {Math.round(discount * 100)}% off
+              </span>
+            </>
+          ) : (
+            <>
+              {formatCurrency(listing.monthlyRateKrw, currency)}
+              <span className="block text-xs text-neutral-400">/month</span>
+            </>
+          )}
+        </div>
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
         <div>
           <dt className="text-neutral-400">Deposit</dt>
           <dd className="font-medium text-neutral-800">
-            {formatCurrency(listing.deposit.amountKrw, currency)} refundable
+            {deposit > 0 ? `${formatCurrency(deposit, currency)} refundable` : "No deposit required at this stay length"}
           </dd>
         </div>
-        <div>
-          <dt className="text-neutral-400">Maintenance fee</dt>
-          <dd className="font-medium text-neutral-800">
-            {formatCurrency(listing.maintenanceFeeKrw, currency)}/month
-          </dd>
-        </div>
+        {listing.maintenanceFeeKrw !== undefined && (
+          <div>
+            <dt className="text-neutral-400">Maintenance fee</dt>
+            <dd className="font-medium text-neutral-800">
+              {formatCurrency(listing.maintenanceFeeKrw, currency)}/month
+            </dd>
+          </div>
+        )}
         <div>
           <dt className="text-neutral-400">Total first payment</dt>
           <dd className="font-semibold text-emerald-700">
-            {formatCurrency(totalFirstPayment(listing), currency)}
+            {formatCurrency(totalFirstPayment(listing, duration), currency)}
           </dd>
         </div>
         <div>
@@ -58,9 +78,7 @@ export default function ListingCard({
         </div>
       </dl>
 
-      <p className="mt-3 text-xs text-neutral-500">
-        {listing.station.name} (Line {listing.station.lines.join(", ")}) · {listing.station.walkMinutes} min walk
-      </p>
+      <p className="mt-3 text-xs text-neutral-500">{formatStation(listing.station)}</p>
     </Link>
   );
 }

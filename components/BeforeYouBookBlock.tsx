@@ -3,24 +3,33 @@ import type { Listing } from "@/data/listings";
 function items(listing: Listing) {
   const { beforeYouBook } = listing;
   return [
-    { label: "Passport", detail: beforeYouBook.passportRequired ? "Required at check-in" : "Not required" },
     {
-      label: "ARC (Alien Registration Card)",
+      label: "Korean guarantor required?",
+      detail: beforeYouBook.guarantorRequired ? "Yes, required" : "No, not required",
+    },
+    {
+      label: "Can I rent without an ARC?",
       detail: beforeYouBook.arcRequired
-        ? "Required"
-        : "Not required — bookable on a tourist or working-holiday entry",
+        ? "No — an Alien Registration Card is required"
+        : "Yes — no ARC needed to book. Only basic personal details are required.",
+    },
+    { label: "Minimum stay", detail: "1 week" },
+    { label: "Utilities", detail: "Included in the coliving fee" },
+    {
+      label: "Coworking membership",
+      detail: beforeYouBook.coworkingMembershipIncluded
+        ? "Included"
+        : beforeYouBook.coworkingAvailableSpaces
+          ? `Not included in room rates — ${beforeYouBook.coworkingAvailableSpaces} are available to residents.`
+          : "Not included in room rates",
     },
     {
-      label: "Korean phone number",
-      detail: beforeYouBook.koreanPhoneRequired ? "Required to book" : "Not required to book",
+      label: "Luggage storage on early arrival",
+      detail: beforeYouBook.luggageStorageAvailable ? "Available" : "Not available",
     },
-    // TODO(nathan): confirm this is accurate per listing — SPEC.md flags this as a guess, not verified.
-    {
-      label: "Foreign cards",
-      detail: beforeYouBook.foreignCardsAccepted
-        ? "Accepted"
-        : "Not accepted — bring cash or a Korean-issued card",
-    },
+    // Check-in/check-out omitted entirely where unverified, rather than shown as a guess.
+    ...(beforeYouBook.checkInTime ? [{ label: "Check-in", detail: beforeYouBook.checkInTime }] : []),
+    ...(beforeYouBook.checkOutTime ? [{ label: "Check-out", detail: beforeYouBook.checkOutTime }] : []),
   ];
 }
 
@@ -31,9 +40,6 @@ export function ArrivalChecklist({ listing }: { listing: Listing }) {
         <li key={item.label}>
           {item.label}: {item.detail}
         </li>
-      ))}
-      {listing.beforeYouBook.whatToBring.map((thing) => (
-        <li key={thing}>{thing}</li>
       ))}
     </ul>
   );
@@ -51,15 +57,6 @@ export default function BeforeYouBookBlock({ listing }: { listing: Listing }) {
           </div>
         ))}
       </dl>
-      {/* TODO(nathan): replace with the thing genuinely missing when you booked in Seoul — see SPEC.md "Open items for Nathan". */}
-      <div className="mt-4 border-t border-neutral-100 pt-4">
-        <p className="text-sm text-neutral-500">What to bring on arrival</p>
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-neutral-700">
-          {listing.beforeYouBook.whatToBring.map((thing) => (
-            <li key={thing}>{thing}</li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }

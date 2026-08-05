@@ -1,4 +1,5 @@
 import type { Listing } from "@/data/listings";
+import { formatStation } from "@/lib/station";
 
 export default function LocationBlock({ listing }: { listing: Listing }) {
   return (
@@ -12,10 +13,7 @@ export default function LocationBlock({ listing }: { listing: Listing }) {
             Korean address shown for delivery and taxis — they won&apos;t recognise the English form.
           </p>
         </div>
-        <p className="text-neutral-500">
-          {listing.station.name} station (Line {listing.station.lines.join(", ")}) · {listing.station.walkMinutes} min
-          walk
-        </p>
+        <p className="text-neutral-500">{formatStation(listing.station)}</p>
       </div>
     </div>
   );
